@@ -1,0 +1,72 @@
+name: Windows 검증
+
+# 수동으로만 실행한다: Actions 탭 → Windows 검증 → Run workflow (이 파일이 기본 브랜치에 있어야 버튼이 보인다)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    # 저장소 이름이 마침표로 끝나면 Windows에서 기본 작업 폴더를 만들 수 없어 actions/checkout이 실패한다.
+    # 이름과 상관없이 동작하도록 정해진 폴더에 직접 받는다.
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: C:\src
+    steps:
+      - name: 코드 받기
+        working-directory: C:\
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:TOKEN"))
+          # clone은 저장소의 해시 형식(SHA-256)을 자동으로 맞춘다
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" clone -q --depth 1 --branch $env:GITHUB_REF_NAME "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" C:\src
+          if ($LASTEXITCODE) { exit 1 }
+          if ((git -C C:\src rev-parse HEAD) -ne $env:GITHUB_SHA) { throw '받은 커밋이 이 실행의 커밋과 다릅니다' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: 실제 앱 검증 (Electron)
+        run: npm run test:e2e
+      - name: 설치 파일 만들기
+        run: npm run dist
+      - name: 설치 → 실행 → 삭제 확인
+        run: |
+          $dir = "$env:RUNNER_TEMP\AgentAlliance"
+          $setup = Get-ChildItem release -Filter '*Setup*.exe' | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S', "/D=$dir" -Wait
+          $exe = Join-Path $dir 'Agent Alliance.exe'
+          if (-not (Test-Path $exe)) { throw '설치되지 않았습니다' }
+          foreach ($f in 'LICENSE', 'THIRD_PARTY_NOTICES.md') { if (-not (Test-Path (Join-Path $dir $f))) { throw "$f 파일이 없습니다" } }
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 8
+          if ($app.HasExited) { throw "앱이 바로 종료됐습니다 ($($app.ExitCode))" }
+          $data = "$env:APPDATA\agent-alliance"
+          if (-not (Test-Path $data)) { throw '데이터 폴더가 예상 위치에 없습니다' }
+          Get-Process 'Agent Alliance' | Stop-Process -Force
+          Start-Sleep 2
+          $un = Get-ChildItem $dir -Filter 'Uninstall*.exe' | Select-Object -First 1
+          Start-Process $un.FullName -ArgumentList '/S', "_?=$dir" -Wait
+          if (Test-Path $exe) { throw '삭제되지 않았습니다' }
+          if (Test-Path $data) { throw '삭제 후 데이터가 남았습니다' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-alliance-setup
+          path: C:\src\release\*Setup*.exe
+          retention-days: 7
+      # 다른 회사 서버 사정으로 실패할 수 있어 설치 파일을 올린 뒤에 확인한다
+      - name: 공식 도구 자동 준비 확인
+        if: success() || failure()
+        run: npx vitest run -c vitest.real.config.ts
