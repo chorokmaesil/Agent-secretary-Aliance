@@ -2,7 +2,7 @@
 
 <img src="build/icon.svg" width="88" alt="">
 
-# Agent Alliance
+# Electron : Agent Alliance
 
 **여러 AI 에이전트를 한 화면에서**
 
