@@ -1,8 +1,20 @@
+<div align="center">
+
+<img src="build/icon.svg" width="88" alt="">
+
 # Agent Alliance
 
-여러 AI 에이전트(Pickle, Dots/ChatGPT, Muse/Meta AI, Duet/Claude, Gemini)를 한 화면에서 관리하는 **오픈소스 Windows 데스크톱 앱**입니다. 명령 하나를 여러 에이전트에 보내고, 지침과 할 일을 한곳에서 관리합니다.
+**여러 AI 에이전트를 한 화면에서**
 
-![Overview 화면](docs/images/overview.png)
+Pickle · Dots(ChatGPT) · Muse(Meta AI) · Duet(Claude) · Gemini
+
+[설치](#설치) · [이용 가이드](docs/user-guide.md) · [기능](#기능) · [제한 사항](#제한-사항)
+
+<img src="docs/images/overview.png" width="820" alt="Overview 화면">
+
+</div>
+
+무료 오픈소스 Windows 데스크톱 앱입니다. 명령 하나를 여러 에이전트에 보내고, 답변과 지침, 할 일을 한곳에서 관리합니다.
 
 - **한 번에 보내기:** 명령 하나를 고른 에이전트들에게 보내고, 답변을 쓰는 대로 한 화면에서 봅니다.
 - **지침과 기억을 한곳에서:** 공통 지침, 에이전트별 지침, 장기 기억이 명령에 자동으로 붙습니다.
@@ -10,7 +22,7 @@
 
 ## 설치
 
-1. [Releases](../../releases)에서 설치 파일(exe)을 받아 실행합니다. 아직 올라온 파일이 없으면 아래 [개발](#개발-windows-1011-nodejs-22-이상)의 방법으로 직접 만들 수 있습니다.
+1. [Releases](../../releases)에서 설치 파일(exe)을 받아 실행합니다. 아직 올라온 파일이 없으면 아래 [개발](#개발)의 방법으로 직접 만들 수 있습니다.
 2. "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**을 누릅니다. 아직 코드 서명을 하지 않아 나오는 창입니다.
 3. **Agents**에서 쓸 에이전트의 **연동하기**를 누르고 로그인합니다.
 4. **Overview**에서 에이전트를 고르고 명령을 적은 뒤 **보내기**를 누릅니다.
@@ -33,13 +45,6 @@ Windows 10/11(64비트)에서 씁니다. 자세한 사용법은 [이용 가이�
 
 답변은 각 회사의 **AI 모델**이 만들고, 장기 기억은 이 앱이 관리해 모든 에이전트에 똑같이 알려 줍니다. 휴대폰이나 웹의 에이전트에 쌓인 기억은 자동으로 가져오지 못합니다. 유료 API 키 연결은 선택 기능입니다. 서비스별 약관과 주의할 점은 [`docs/service-terms.md`](docs/service-terms.md)에 있습니다.
 
-## 문서
-
-- **사용자 이용 가이드: [`docs/user-guide.md`](docs/user-guide.md)**
-- 서비스별 약관과 연결 방식: [`docs/service-terms.md`](docs/service-terms.md)
-- Windows 확인 목록: [`docs/windows-checklist.md`](docs/windows-checklist.md)
-- 스토어 등록 준비: [`docs/store-listing.md`](docs/store-listing.md), [`docs/privacy-policy.md`](docs/privacy-policy.md)
-
 ## 기능
 
 | 메뉴 | 하는 일 |
@@ -51,36 +56,6 @@ Windows 10/11(64비트)에서 씁니다. 자세한 사용법은 [이용 가이�
 | Memory | 모든 에이전트가 함께 쓰는 장기 기억. 직접 적거나 답변의 제안에서 골라 저장 |
 | Output | 모든 명령과 답변을 이 PC에 저장해 보여 줌. 검색, 에이전트별 보기, 삭제, 일일 리포트(바로 받기·매일 자동). Pickle 답변은 도착하면 자동으로 표시 |
 | Console | 이번 실행의 전송 기록 |
-
-## 개발 (Windows 10/11, Node.js 22 이상)
-
-```bash
-npm install
-npm test             # 단위·화면 테스트
-npm run test:e2e     # 빌드한 앱을 실제 Electron으로 실행해 흉내 낸 도구·서버와 끝까지 검증
-npm run typecheck
-npm run build        # dist/
-npm start            # 앱 실행 (build 후)
-npm run dist         # 설치 파일(exe) → release/
-npm run dist:store   # Microsoft Store용 패키지 → release/ (Partner Center 값 필요)
-npm run notices      # 의존성이 바뀌면 오픈소스 고지 갱신
-```
-
-**GitHub Actions(선택):** 빌려 쓰는 Windows PC에서 자동으로 시험하고 설치 파일을 만드는 기능입니다. 앱을 쓰는 데는 필요 없고, 수동으로만 실행됩니다. Actions 탭 → **Windows 검증** → **Run workflow**. 실제 Windows에서 테스트하고 설치 파일을 만들어 설치·실행·삭제까지 확인한 뒤, 설치 파일을 7일간 보관합니다.
-
-## 구조
-
-| 경로 | 역할 |
-|---|---|
-| `src/core` | Electron과 무관한 로직: 지침 합치기, 저장, 동시 전송, 할 일, 자료 찾기 |
-| `src/core/providers.ts` | 서비스별 공식 사이트, 기본 모델, 키 발급 주소 |
-| `src/core/adapters` | 연결 방식별 어댑터: 공식 도구 실행(`cli-*`), Pickle 시트, 유료 API, 직접 열기 |
-| `src/core/link-tool.ts` | 연동하기: 공식 도구 준비 → 로그인 |
-| `src/core/cli-process.ts` | 도구를 찾고, 창 없이 실행하고, 중지하는 부분 |
-| `src/main` | 메인 프로세스: 창, 키 암호화, 권한 규칙, IPC |
-| `src/preload` | 앱 화면에 `window.api`만 노출 |
-| `src/renderer` | React 화면 |
-| `tests/e2e` | 실제 Electron 검증과 모의 API |
 
 ## 데이터와 보안
 
@@ -99,6 +74,53 @@ npm run notices      # 의존성이 바뀌면 오픈소스 고지 갱신
 - 휴대폰이나 웹에서 쓰던 에이전트의 기억과 연결된 앱은 이어지지 않습니다.
 - Muse는 매번 새 대화로 답하고, 모델 목록은 아직 고를 수 없습니다.
 - 자동 업데이트와 모바일 앱은 아직 없습니다.
+
+## 문서
+
+- **사용자 이용 가이드: [`docs/user-guide.md`](docs/user-guide.md)**
+- 서비스별 약관과 연결 방식: [`docs/service-terms.md`](docs/service-terms.md)
+- Windows 확인 목록: [`docs/windows-checklist.md`](docs/windows-checklist.md)
+- 스토어 등록 준비: [`docs/store-listing.md`](docs/store-listing.md), [`docs/privacy-policy.md`](docs/privacy-policy.md)
+
+## 개발
+
+Windows 10/11과 Node.js 22 이상이 필요합니다.
+
+<details>
+<summary><b>빌드와 테스트</b></summary>
+
+```bash
+npm install
+npm test             # 단위·화면 테스트
+npm run test:e2e     # 빌드한 앱을 실제 Electron으로 실행해 흉내 낸 도구·서버와 끝까지 검증
+npm run typecheck
+npm run build        # dist/
+npm start            # 앱 실행 (build 후)
+npm run dist         # 설치 파일(exe) → release/
+npm run dist:store   # Microsoft Store용 패키지 → release/ (Partner Center 값 필요)
+npm run notices      # 의존성이 바뀌면 오픈소스 고지 갱신
+```
+
+**GitHub Actions(선택):** 빌려 쓰는 Windows PC에서 자동으로 시험하고 설치 파일을 만드는 기능입니다. 앱을 쓰는 데는 필요 없고, 수동으로만 실행됩니다. Actions 탭 → **Windows 검증** → **Run workflow**. 실제 Windows에서 테스트하고 설치 파일을 만들어 설치·실행·삭제까지 확인한 뒤, 설치 파일을 7일간 보관합니다.
+
+</details>
+
+<details>
+<summary><b>코드 구조</b></summary>
+
+| 경로 | 역할 |
+|---|---|
+| `src/core` | Electron과 무관한 로직: 지침 합치기, 저장, 동시 전송, 할 일, 자료 찾기 |
+| `src/core/providers.ts` | 서비스별 공식 사이트, 기본 모델, 키 발급 주소 |
+| `src/core/adapters` | 연결 방식별 어댑터: 공식 도구 실행(`cli-*`), Pickle 시트, 유료 API, 직접 열기 |
+| `src/core/link-tool.ts` | 연동하기: 공식 도구 준비 → 로그인 |
+| `src/core/cli-process.ts` | 도구를 찾고, 창 없이 실행하고, 중지하는 부분 |
+| `src/main` | 메인 프로세스: 창, 키 암호화, 권한 규칙, IPC |
+| `src/preload` | 앱 화면에 `window.api`만 노출 |
+| `src/renderer` | React 화면 |
+| `tests/e2e` | 실제 Electron 검증과 모의 API |
+
+</details>
 
 ## 라이선스
 
