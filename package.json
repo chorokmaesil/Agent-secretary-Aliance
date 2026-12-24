@@ -42,5 +42,11 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "tar@7": "8.1.10",
+    "minimatch@9": "11.0.19",
+    "minimatch@10": "11.0.19",
+    "semver@7": "7.8.6"
   }
 }
