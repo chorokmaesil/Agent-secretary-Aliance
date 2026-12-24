@@ -159,6 +159,7 @@ it('still shows every command and answer after a restart, even when the tools de
   await page.getByRole('region', { name: '결과' }).getByRole('article').first().waitFor(); // Overview에도 최근 답변이 보인다
   await nav('Output');
   await page.getByRole('group', { name: '보기' }).getByRole('button', { name: 'Dots' }).click();
+  await page.getByRole('article', { name: 'Pickle 답변' }).first().waitFor({ state: 'detached' }); // 목록이 Dots만 남을 때까지
   await page.getByRole('article', { name: 'Dots 답변' }).first().getByText('코덱스 답변').waitFor();
   expect(await page.locator('.asked').first().innerText()).toContain('둘째 줄 🎬');
 });

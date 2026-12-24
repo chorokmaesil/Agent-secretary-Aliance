@@ -30,6 +30,7 @@ it.concurrent.each(Object.keys(CLI_TOOLS) as CliAgent[])('%s: 연동하기 → �
       } catch (e) { login = '브라우저 로그인을 기다림'; throw e; }
     },
   }, abort.signal);
+  expect(find(), `준비 실패: ${JSON.stringify(result)}`).not.toBeNull();
   const sent = await adapter.send('hi', { signal: AbortSignal.timeout(60_000) });
   const help = await runCli(find()!, id === 'dots' || id === 'muse' ? ['exec', '--help'] : ['--help'], { cwd: work, timeoutMs: 30_000 });
   const text = help.stdout + help.stderr;
